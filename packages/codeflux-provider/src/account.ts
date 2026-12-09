@@ -7,8 +7,11 @@ import { homedir, hostname } from "node:os"
 import path from "node:path"
 import { Option, Schema } from "effect"
 
-/** The CodeFlux account service. `CODEFLUX_ACCOUNT_URL` points development builds at another origin. */
-const origin = () => process.env.CODEFLUX_ACCOUNT_URL || "https://routok.com"
+/**
+ * The CodeFlux account service. `CODEFLUX_ACCOUNT_URL` points development builds at another origin.
+ * Must be the `www` host: the apex redirects with a 301, which `fetch` replays as a GET and drops the POST body.
+ */
+const origin = () => process.env.CODEFLUX_ACCOUNT_URL || "https://www.routok.com"
 
 /** Where the signed-in session is kept between launches. `CODEFLUX_ACCOUNT_FILE` overrides it. */
 const file = () => process.env.CODEFLUX_ACCOUNT_FILE || path.join(homedir(), ".codeflux", "account.json")

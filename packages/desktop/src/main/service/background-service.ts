@@ -4,6 +4,7 @@ import { CHANNEL } from "../constants"
 import { BackgroundServiceState } from "./background-service-state"
 import { cleanStages } from "./cli-stages"
 import { keptStages, serviceFile, serviceVersion, shouldRetryEnsure } from "./cli-version"
+import { DesktopPaths } from "../paths"
 import { DesktopCli } from "./desktop-cli"
 import { SidecarCredentials } from "./sidecar-credentials"
 import { sidecarProbe } from "./sidecar-probe"
@@ -45,7 +46,10 @@ const connect = Effect.fn("BackgroundService.connect")(function* (mode: "initial
 
   if (isolated) process.env.XDG_STATE_HOME = app.getPath("userData")
   // The CLI runs from a staged copy, so the local-model runtime shipped beside the bundled CLI is passed explicitly.
-  if (app.isPackaged) process.env.CODEFLUX_LLAMA_DIR = path.join(process.resourcesPath, "llama")
+  // In development the same staged copy is used, so point at the checkout's `resources/llama` instead.
+  process.env.CODEFLUX_LLAMA_DIR = app.isPackaged
+    ? path.join(process.resourcesPath, "llama")
+    : path.join((yield* DesktopPaths.resolve).developmentResourcesRoot, "llama")
   const client = yield* Effect.promise(() => import("@opencode/client/service"))
 
   const file = serviceFile({
